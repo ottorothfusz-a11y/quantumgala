@@ -57,14 +57,6 @@ h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:0
 .fld input::placeholder{color:#c7c7cc}
 .fld.bad label{color:var(--err)}
 
-.toggle{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
-.toggle .t{flex:1;min-width:0}
-.toggle b{display:block;font-weight:500;font-size:16px}
-.toggle span{display:block;color:var(--ink2);font-size:14px;line-height:1.35;margin-top:1px}
-.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:99px;background:#e9e9ea;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .2s}
-.sw:checked{background:#34c759}
-.sw:checked::after{transform:translateX(20px)}
 
 .terms{display:flex;gap:10px;align-items:flex-start;margin:22px 4px 0;font-size:14px;color:var(--ink2);line-height:1.45}
 .cb{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #c7c7cc;flex:none;margin:0;display:grid;place-items:center;cursor:pointer;background:#fff}
@@ -108,7 +100,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #0071e3;outline-offset:2p
       <div class="p"><s>€999</s>€300</div>
     </div>
     <div class="row"><span class="k">Member-tarief <span id="codeTxt">QUANTUM70</span></span><span class="disc">−€699</span></div>
-    <div class="row" id="addLine" hidden><span class="k">Content package</span><span class="k">Apart gefactureerd</span></div>
     <div class="row tot"><span>Totaal</span><span>€300<small>excl. btw</small></span></div>
   </div>
 
@@ -123,11 +114,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #0071e3;outline-offset:2p
     </div>
     <input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 
-    <div class="label">Toevoegen</div>
-    <label class="card toggle">
-      <div class="t"><b>Content package · €299</b><span>Je foto's van de avond, een edit van het event en een portret voor LinkedIn. Apart gefactureerd.</span></div>
-      <input class="sw" type="checkbox" id="addon" role="switch">
-    </label>
 
     <div class="terms" id="termsRow">
       <input class="cb" type="checkbox" id="terms">
@@ -161,7 +147,6 @@ var FORM_ENDPOINT = "/api/request";
   var code = (q.get("code") || "QUANTUM70").replace(/[^A-Za-z0-9-]/g,"").slice(0,24).toUpperCase();
   $("codeTxt").textContent = code;
 
-  $("addon").addEventListener("change", function(){ $("addLine").hidden = !this.checked; });
   function tog(e){ e.preventDefault(); var b=$("tbody"); b.hidden=!b.hidden; $("tbtn").setAttribute("aria-expanded", !b.hidden); }
   $("tbtn").addEventListener("click", tog);
   $("tbtn").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" ") tog(e); });
@@ -186,7 +171,7 @@ var FORM_ENDPOINT = "/api/request";
     var d = {
       name: fn + " " + ln + (cn ? " (" + cn + ")" : ""),
       phone: ph, email: em, member: true, website: $("website").value,
-      source: "member-checkout" + ($("addon").checked ? "+content" : "")
+      source: "member-checkout"
     };
     var save = (FORM_ENDPOINT && location.protocol !== "file:")
       ? fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),keepalive:true}).catch(function(){})
