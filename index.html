@@ -269,6 +269,10 @@ details{padding:16px 0}summary{font-size:17px}
 .lf input::placeholder{color:rgba(255,255,255,.55)}
 .lf input:focus{outline:0;border-color:var(--ink)}
 .lf .btn{width:100%;padding:16px}
+.mchk{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink2);cursor:pointer;padding:2px 2px 4px;user-select:none}
+.mchk input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border-radius:6px;border:1.5px solid rgba(255,255,255,.5);background:transparent;display:grid;place-items:center;flex:none;cursor:pointer}
+.mchk input:checked{background:#fff;border-color:#fff}
+.mchk input:checked::after{content:"";width:5px;height:10px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .lf .err{margin:0}
 .ok2{max-width:420px;margin-top:20px;background:rgba(255,255,255,.1);border-radius:14px;padding:16px;color:var(--ink2);font-size:15px}.ok2 b{color:var(--ink)}
 .hero p{margin-bottom:0}
@@ -576,6 +580,7 @@ a.co .ig{width:20px;height:20px;color:var(--ink3);margin-left:auto;align-self:fl
         <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp number" aria-label="WhatsApp number" required>
         <input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+        <label class="mchk"><input type="checkbox" name="member"><span>I'm a Quantum member</span></label>
         <button class="btn" type="submit">Request your seat</button>
         <p class="err" hidden>Fill in your name, a valid number and email.</p>
       </form>
@@ -660,12 +665,15 @@ var VALUES = {dinner:0, seat:0, guide:0, playbook:0, photos:0, box:0, call:0}; /
 
   var sent=false;
   document.querySelectorAll(".js-form").forEach(function(f){
+    var mb=f.querySelector('input[name="member"]'),sb=f.querySelector("button[type=submit]"),sl=sb.textContent;
+    if(mb)mb.addEventListener("change",function(){sb.textContent=mb.checked?"Continue to member checkout":sl});
     f.addEventListener("submit",function(e){
       e.preventDefault();
       var nm=f.name.value.trim(),ph=f.phone.value.replace(/[^\d+]/g,""),em=f.email.value.trim(),err=f.querySelector(".err"),btn=f.querySelector("button[type=submit]");
       if(!nm||ph.replace(/\D/g,"").length<9||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){err.textContent="Fill in your name, a valid number and email.";err.hidden=false;return}
       if(btn.disabled)return;
       err.hidden=true;
+      if(mb&&mb.checked){try{sessionStorage.setItem("qg-member",JSON.stringify({name:nm,phone:ph,email:em}))}catch(x){}location.href="/member";return}
       var d={name:nm,phone:ph,email:em,website:f.website.value,source:location.hash==="#reserve"?"youtube":"site"};
       var live=FORM_ENDPOINT&&location.protocol!=="file:"&&!/claude\.ai|claudeusercontent/.test(location.host);
       if(!live){done();return}
