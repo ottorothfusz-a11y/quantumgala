@@ -2,63 +2,111 @@
 // Runs as a Vercel serverless function at /api/request. No npm packages needed.
 //
 // Environment variables (Vercel > Project > Settings > Environment Variables):
-//   SUPABASE_URL                 e.g. https://abcd.supabase.co (NEXT_PUBLIC_SUPABASE_URL also works)
-//   SUPABASE_SERVICE_ROLE_KEY    Supabase > Project Settings > API > service_role key (keep secret)
-//   RESEND_API_KEY               Resend > API Keys
-//   MAIL_FROM                    e.g. Quantum Gala <gala@quantumgala.nl>  (domain must be verified in Resend)
-//   NOTIFY_EMAIL                 where you get a short "new request" email (optional)
-//   SITE_URL                     e.g. https://quantumgala.nl (used for the logo in the email)
+//   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY  (already set via the Supabase integration)
+//   RESEND_API_KEY   Resend > API Keys. Without it no email is sent (the lead is still saved).
+//   MAIL_FROM        e.g. Quantum Gala <gala@quantumgala.nl>  (domain must be verified in Resend)
+//   NOTIFY_EMAIL     where you get a short "new request" email (optional)
+//   SITE_URL         e.g. https://www.quantumgala.nl (used for the images in the email)
 
-const SITE = (process.env.SITE_URL || "https://quantumgala.nl").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://www.quantumgala.nl").replace(/\/$/, "");
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function confirmationHtml(first, sponsor) {
+// kind: "site" (aanvraag niet-lid), "member" (member checkout), "sponsor"
+const COPY = {
+  site: {
+    subject: f => `Je staat op de lijst, ${f}`,
+    title: f => `Je staat op de lijst, ${f}.`,
+    intro: "We hebben je aanvraag voor het Quantum Gala ontvangen. Er zijn maar 10 plekken voor mensen buiten Quantum, dus we bekijken elke aanvraag persoonlijk.",
+    steps: [
+      ["We bekijken je aanvraag", "Binnen 48 uur."],
+      ["Sophie stuurt je een WhatsApp", "Om kennis te maken en je vragen te beantwoorden."],
+      ["Je zet je plek vast", "Daarna krijg je de locatie en alle details."],
+    ],
+    button: null,
+  },
+  member: {
+    subject: f => `Je member-plek voor het gala, ${f}`,
+    title: f => `Bijna klaar, ${f}.`,
+    intro: "Je gegevens voor het Quantum Gala zijn binnen, met het member-tarief van €300 excl. btw. Heb je de betaling al afgerond? Dan staat je plek vast.",
+    steps: [
+      ["Betaling", "Nog niet afgerond? Gebruik de knop hieronder."],
+      ["Bevestiging", "Na je betaling krijg je een betaalbewijs van Stripe."],
+      ["Locatie en programma", "Die ontvang je voor 19 december per e-mail."],
+    ],
+    button: ["Betaling afronden", `${SITE}/member`],
+  },
+  sponsor: {
+    subject: f => `Je partneraanvraag, ${f}`,
+    title: f => `Bedankt, ${f}.`,
+    intro: "We hebben je aanvraag ontvangen om partner te worden van het Quantum Gala op 19 december 2026.",
+    steps: [
+      ["We nemen contact op via WhatsApp", "Binnen 48 uur, om het door te spreken."],
+      ["Je krijgt het voorstel", "Zichtbaarheid, tickets en content, op papier."],
+      ["Je merk gaat live", "Branding, reels en promotie voor de avond."],
+    ],
+    button: null,
+  },
+};
+
+function kindOf(source) {
+  if (source === "sponsor") return "sponsor";
+  if (String(source).startsWith("member")) return "member";
+  return "site";
+}
+
+function confirmationHtml(first, kind) {
+  const c = COPY[kind] || COPY.site;
   const step = (n, title, sub) => `
-    <tr><td style="padding:14px 0;border-top:1px solid #262626">
-      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-        <td width="30" valign="top" style="font:600 14px Arial,sans-serif;color:#f5f5f7">${n}</td>
-        <td style="font:600 16px Arial,sans-serif;color:#f5f5f7">${title}
-          <div style="font:400 14px Arial,sans-serif;color:#8b8d8d;margin-top:3px">${sub}</div></td>
-      </tr></table></td></tr>`;
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <tr><td style="padding:16px 0;border-top:1px solid #222222">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td width="34" valign="top" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;color:#8a8a8a;padding-top:2px">0${n}</td>
+              <td style="font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;color:#f2f2f2">${title}
+                <div style="font-size:14px;font-weight:400;color:#8a8a8a;margin-top:3px;line-height:1.45">${sub}</div></td>
+            </tr></table></td></tr>`;
+  const btn = c.button ? `
+          <tr><td style="padding:28px 0 0">
+            <a href="${c.button[1]}" style="display:inline-block;background:#f2f2f2;color:#000000;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;padding:14px 26px;border-radius:999px">${c.button[0]}</a>
+          </td></tr>` : "";
+  return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>Quantum Gala</title></head>
 <body style="margin:0;padding:0;background:#000000">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#000000"><tr><td align="center" style="padding:40px 16px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-    <tr><td align="center" style="padding-bottom:36px">
-      <img src="${SITE}/email-logo.png" width="220" alt="QUANTUM" style="display:block;width:220px;height:auto;border:0">
-      <div style="font:400 11px Arial,sans-serif;letter-spacing:4px;color:#8b8d8d;margin-top:14px">GALA &middot; DECEMBER 2026</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(c.intro)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000000"><tr><td align="center" style="padding:32px 16px 40px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">
+    <tr><td align="center" style="padding-bottom:28px">
+      <img src="${SITE}/email-logo.png" width="180" alt="QUANTUM" style="display:block;width:180px;height:auto;border:0">
     </td></tr>
-    <tr><td style="font:600 30px Arial,sans-serif;letter-spacing:-0.5px;color:#f5f5f7;line-height:1.15">
-      ${sponsor ? "Thank you, " + esc(first) + "." : "You're on the list, " + esc(first) + "."}</td></tr>
-    <tr><td style="font:400 16px Arial,sans-serif;color:#c7c8c8;line-height:1.5;padding:12px 0 26px">
-      ${sponsor ? "We received your sponsorship request for the Quantum Gala Special Edition on 19 December 2026." : "We received your request for the Quantum Gala. Only 10 seats are open to non-members, so we review every request personally."}</td></tr>
-    ${sponsor ? step(1, "We contact you on WhatsApp", "Within 48 hours, to talk it through.") + step(2, "We send the sponsor proposal", "Placements, tickets and content, in writing.") + step(3, "Your brand goes up", "Banners, reels and promotion before the night.")
-      : step(1, "We review your request", "Within 48 hours.") + step(2, "We contact you on WhatsApp", "With tickets and availability.") + step(3, "You secure your seat", "Then you get the location and all details.")}
-    <tr><td style="padding:30px 0 8px">
-      <a href="https://www.instagram.com/quantumagecapital" style="display:inline-block;background:#f5f5f7;color:#000000;font:600 15px Arial,sans-serif;text-decoration:none;padding:14px 26px;border-radius:980px">Follow Quantum on Instagram</a>
+    <tr><td style="padding-bottom:28px">
+      <img src="${SITE}/email-hero.jpg" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:16px">
     </td></tr>
-    <tr><td style="font:400 12px Arial,sans-serif;color:#5c5e5e;line-height:1.5;padding-top:36px;border-top:1px solid #1a1a1a">
-      Quantum Gala &middot; A Quantum Age Capital Limited Edition<br>You get this email because you requested a seat on quantumgala.nl.</td></tr>
+    <tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;color:#8a8a8a;padding-bottom:12px">19 DECEMBER 2026 &middot; BLACK TIE</td></tr>
+    <tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:30px;font-weight:600;letter-spacing:-0.6px;color:#f2f2f2;line-height:1.15">${esc(c.title(first))}</td></tr>
+    <tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:16px;color:#c7c7c7;line-height:1.55;padding:12px 0 24px">${esc(c.intro)}</td></tr>
+    <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${c.steps.map((s, i) => step(i + 1, esc(s[0]), esc(s[1]))).join("")}
+    </table></td></tr>${btn}
+    <tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#8a8a8a;line-height:1.55;padding:32px 0 0">
+      Vragen? Stuur ons een bericht via <a href="https://wa.me/31681609726" style="color:#f2f2f2;text-decoration:underline">WhatsApp</a> of volg Quantum op <a href="https://www.instagram.com/quantumagecapital" style="color:#f2f2f2;text-decoration:underline">Instagram</a>.
+    </td></tr>
+    <tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#5e5e5e;line-height:1.5;padding-top:32px;margin-top:32px;border-top:1px solid #1a1a1a">
+      <div style="padding-top:20px">Quantum Gala &middot; Quantum Age Capital<br>Je krijgt deze e-mail omdat je je hebt aangemeld op quantumgala.nl.</div></td></tr>
   </table>
 </td></tr></table></body></html>`;
 }
 
-function confirmationText(first) {
-  return `You're on the list, ${first}.
+function confirmationText(first, kind) {
+  const c = COPY[kind] || COPY.site;
+  return `${c.title(first)}
 
-We received your request for the Quantum Gala. Only 10 seats are open to non-members, so we review every request personally.
+${c.intro}
 
-1. We review your request (within 48 hours)
-2. We contact you on WhatsApp (tickets and availability)
-3. You secure your seat (then you get the location and all details)
+${c.steps.map((s, i) => `${i + 1}. ${s[0]}: ${s[1]}`).join("\n")}
+${c.button ? `\n${c.button[0]}: ${c.button[1]}\n` : ""}
+Vragen? WhatsApp: https://wa.me/31681609726
 
-Instagram: https://www.instagram.com/quantumagecapital
-
-Quantum Gala, a Quantum Age Capital Limited Edition`;
+Quantum Gala · Quantum Age Capital`;
 }
 
 async function sendEmail(payload) {
@@ -85,7 +133,7 @@ module.exports = async (req, res) => {
   const email = String(b.email || "").trim().toLowerCase().slice(0, 200);
   const source = String(b.source || "site").slice(0, 40);
   const company = String(b.company || "").trim().slice(0, 160);
-  const sponsor = source === "sponsor";
+  const kind = kindOf(source);
   if (!name || phone.replace(/\D/g, "").length < 9 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ ok: false, error: "invalid" });
   }
@@ -131,15 +179,18 @@ module.exports = async (req, res) => {
   // 2. Emails. A failed email never loses the request: it is already saved.
   const first = name.split(/\s+/)[0];
   const from = process.env.MAIL_FROM || "Quantum Gala <gala@quantumgala.nl>";
+  const c = COPY[kind];
   const jobs = [];
   if (process.env.RESEND_API_KEY) {
-    jobs.push(sendEmail({ from, to: [email], subject: sponsor ? `Your Quantum Gala sponsorship, ${first}` : `You're on the list, ${first}`, html: confirmationHtml(first, sponsor), text: sponsor ? `Thank you, ${first}. We received your sponsorship request for the Quantum Gala Special Edition on 19 December 2026. We contact you on WhatsApp within 48 hours.` : confirmationText(first) }));
+    jobs.push(sendEmail({ from, to: [email], subject: c.subject(first), html: confirmationHtml(first, kind), text: confirmationText(first, kind) }));
     if (process.env.NOTIFY_EMAIL) {
       jobs.push(sendEmail({
-        from, to: [process.env.NOTIFY_EMAIL], subject: sponsor ? `New SPONSOR request: ${company} (${name})` : `New gala request: ${name}`,
-        text: `Name: ${name}\nCompany: ${company || "-"}\nWhatsApp: ${phone}\nEmail: ${email}\nSource: ${source}\nWhatsApp link: https://wa.me/${phone.replace(/\D/g, "")}`,
+        from, to: [process.env.NOTIFY_EMAIL], subject: `Nieuwe aanmelding (${source}): ${name}`,
+        text: `Naam: ${name}\nBedrijf: ${company || "-"}\nWhatsApp: ${phone}\nE-mail: ${email}\nBron: ${source}\nWhatsApp-link: https://wa.me/${phone.replace(/\D/g, "")}`,
       }));
     }
+  } else {
+    console.warn("No RESEND_API_KEY set: confirmation email not sent.");
   }
   const results = await Promise.allSettled(jobs);
   results.forEach(r => { if (r.status === "rejected") console.error(r.reason); });
