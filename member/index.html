@@ -64,6 +64,7 @@ h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:0
 .cb:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-.5px,-1px)}
 .terms.bad .cb{border-color:var(--err)}
 .terms a{color:#0066cc;text-decoration:none;cursor:pointer}
+.terms label{cursor:pointer}
 .tbody{margin:10px 4px 0 34px;font-size:13px;line-height:1.55;color:var(--ink3)}
 .tbody ol{margin:0;padding-left:16px}
 
@@ -115,7 +116,11 @@ a:focus-visible,button:focus-visible{outline:2px solid #0071e3;outline-offset:2p
     <input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 
 
-    <div class="terms" id="termsRow">
+    <div class="terms" id="memRow">
+      <input class="cb" type="checkbox" id="mem">
+      <label for="mem">Ik bevestig dat ik Quantum member ben.</label>
+    </div>
+    <div class="terms" id="termsRow" style="margin-top:12px">
       <input class="cb" type="checkbox" id="terms">
       <div>Ik ga akkoord met de <a id="tbtn" role="button" tabindex="0" aria-expanded="false" aria-controls="tbody">voorwaarden</a>.</div>
     </div>
@@ -146,6 +151,8 @@ var FORM_ENDPOINT = "/api/request";
   var q = new URLSearchParams(location.search);
   var code = (q.get("code") || "QUANTUM70").replace(/[^A-Za-z0-9-]/g,"").slice(0,24).toUpperCase();
   $("codeTxt").textContent = code;
+  try { var p = JSON.parse(sessionStorage.getItem("qg-member") || "null"); if (p) { var nn = String(p.name || "").trim().split(/\s+/); $("fn").value = nn.shift() || ""; $("ln").value = nn.join(" "); $("em").value = p.email || ""; $("ph").value = p.phone || ""; } } catch (x) {}
+  $("mem").addEventListener("change", function(){ $("memRow").classList.remove("bad"); });
 
   function tog(e){ e.preventDefault(); var b=$("tbody"); b.hidden=!b.hidden; $("tbtn").setAttribute("aria-expanded", !b.hidden); }
   $("tbtn").addEventListener("click", tog);
@@ -163,6 +170,7 @@ var FORM_ENDPOINT = "/api/request";
     if(ph.replace(/\D/g,"").length < 9) bad.push("ph");
     bad.forEach(function(id){ $(id).parentNode.classList.add("bad"); });
     if(bad.length){ err.textContent = "Vul je naam, e-mail en telefoonnummer in."; err.hidden=false; $(bad[0]).focus(); return; }
+    if(!$("mem").checked){ $("memRow").classList.add("bad"); err.textContent = "Bevestig dat je Quantum member bent."; err.hidden=false; return; }
     if(!$("terms").checked){ $("termsRow").classList.add("bad"); err.textContent = "Ga akkoord met de voorwaarden om door te gaan."; err.hidden=false; return; }
     err.hidden = true;
     if(btn.disabled) return;
