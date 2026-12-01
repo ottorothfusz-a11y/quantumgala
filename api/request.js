@@ -3,7 +3,7 @@
 //
 // Environment variables (Vercel > Project > Settings > Environment Variables):
 //   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY  (already set via the Supabase integration)
-//   RESEND_API_KEY   Resend > API Keys. Without it no email is sent (the lead is still saved).
+//   RESEND_API_KEY   set by the Resend integration (quantumgala-mail). Without it no email is sent.
 //   MAIL_FROM        e.g. Quantum Gala <gala@quantumgala.nl>  (domain must be verified in Resend)
 //   NOTIFY_EMAIL     where you get a short "new request" email (optional)
 //   SITE_URL         e.g. https://www.quantumgala.nl (used for the images in the email)
