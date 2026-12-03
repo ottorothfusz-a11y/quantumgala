@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Quantum Gala · Afrekenen</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#86868b;--line:#d2d2d7;--hair:rgba(0,0,0,.08);
+  --black:#000;--logo:#00f8b0;--err:#e30000;--ok:#1d8a4a;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",Roboto,Arial,sans-serif;
+  --brand:Cinzel,"Trajan Pro",Georgia,serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.47;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+
+.nav{background:var(--black);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
+.nav .in{max-width:520px;margin:0 auto;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,env(safe-area-inset-left,0px)) 0 max(20px,env(safe-area-inset-right,0px))}
+.mark{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
+.mark svg{width:20px;height:20px}
+.mark span{font-family:var(--brand);font-size:13px;letter-spacing:.3em}
+.sec{display:flex;align-items:center;gap:5px;font-size:12px;color:rgba(255,255,255,.72)}
+.sec svg{width:12px;height:12px}
+
+.wrap{max-width:520px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-right,0px))}
+h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:0}
+.sub{color:var(--ink2);margin:6px 0 0;font-size:17px}
+
+.label{font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.02em;margin:30px 16px 8px}
+.card{background:var(--card);border-radius:14px;overflow:hidden}
+
+.item{display:flex;gap:14px;align-items:center;padding:16px}
+.item img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#eee}
+.item .t{flex:1;min-width:0}
+.item b{display:block;font-weight:600;font-size:17px}
+.item span{display:block;color:var(--ink2);font-size:15px}
+.item .p{text-align:right;font-weight:600}
+.item .p s{display:block;font-weight:400;color:var(--ink3);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;font-size:16px;border-top:.5px solid var(--hair);margin-left:16px;padding-left:0}
+.row .k{color:var(--ink2)}
+.row .disc{color:var(--ok)}
+.row.tot{font-weight:600;font-size:17px}
+.row.tot small{font-weight:400;color:var(--ink3);font-size:13px;margin-left:4px}
+
+.fld{display:flex;align-items:center;min-height:50px;border-top:.5px solid var(--hair);margin-left:16px;padding-right:16px}
+.fld:first-child{border-top:0}
+.fld label{width:112px;flex:none;font-size:16px}
+.fld input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:14px 0}
+.fld input:focus-visible{outline:none}
+.fld input::placeholder{color:#c7c7cc}
+.fld.bad label{color:var(--err)}
+
+
+.terms{display:flex;gap:10px;align-items:flex-start;margin:22px 4px 0;font-size:14px;color:var(--ink2);line-height:1.45}
+.cb{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #c7c7cc;flex:none;margin:0;display:grid;place-items:center;cursor:pointer;background:#fff}
+.cb:checked{background:#0071e3;border-color:#0071e3}
+.cb:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-.5px,-1px)}
+.terms.bad .cb{border-color:var(--err)}
+.terms a{color:#0066cc;text-decoration:none;cursor:pointer}
+.terms label{cursor:pointer}
+.tbody{margin:10px 4px 0 34px;font-size:13px;line-height:1.55;color:var(--ink3)}
+.tbody ol{margin:0;padding-left:16px}
+
+.err{color:var(--err);font-size:14px;margin:14px 4px 0}
+.btn{margin-top:22px;width:100%;height:54px;border:0;border-radius:14px;background:#000;color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s}
+.btn:active{opacity:.8}
+.btn:disabled{opacity:.5}
+.trust{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--ink3);margin-top:12px}
+.trust svg{width:13px;height:13px}
+.foot{text-align:center;font-size:12px;color:var(--ink3);margin-top:34px;line-height:1.6}
+.foot a{color:var(--ink2);text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid #0071e3;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="in">
+  <a class="mark" href="/" aria-label="Quantum">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#00f8b0" stroke-width="6"><ellipse cx="50" cy="50" rx="44" ry="15"/><ellipse cx="50" cy="50" rx="44" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="44" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="9" fill="#00f8b0"/></svg>
+    <span>QUANTUM</span>
+  </a>
+  <span class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Beveiligd</span>
+</div></header>
+
+<main class="wrap">
+  <h1>Afrekenen</h1>
+  <p class="sub">Quantum Gala · 19 december 2026</p>
+
+  <div class="label">Je bestelling</div>
+  <div class="card">
+    <div class="item">
+      <img src="data:image/jpeg;base64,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" alt="">
+      <div class="t"><b>Gala seat</b><span>Black tie · 1 persoon</span></div>
+      <div class="p">€1.000</div>
+    </div>
+    <div class="row tot"><span>Totaal</span><span>€1.000<small>excl. btw</small></span></div>
+  </div>
+
+  <form id="co" novalidate>
+    <div class="label">Contactgegevens</div>
+    <div class="card">
+      <div class="fld"><label for="fn">Voornaam</label><input id="fn" autocomplete="given-name" placeholder="Verplicht"></div>
+      <div class="fld"><label for="ln">Achternaam</label><input id="ln" autocomplete="family-name" placeholder="Verplicht"></div>
+      <div class="fld"><label for="em">E-mail</label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="naam@bedrijf.nl"></div>
+      <div class="fld"><label for="ph">Telefoon</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+31 6"></div>
+      <div class="fld"><label for="cn">Bedrijf</label><input id="cn" autocomplete="organization" placeholder="Optioneel"></div>
+    </div>
+    <input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <div class="terms" id="termsRow">
+      <input class="cb" type="checkbox" id="terms">
+      <div>Ik ga akkoord met de <a id="tbtn" role="button" tabindex="0" aria-expanded="false" aria-controls="tbody">voorwaarden</a>.</div>
+    </div>
+    <div class="tbody" id="tbody" hidden>
+      <ol>
+        <li>Je seat is persoonlijk en op naam.</li>
+        <li>Na betaling is je bestelling definitief en niet restitueerbaar.</li>
+        <li>Locatie en programma ontvang je per e-mail.</li>
+        <li>Prijzen zijn exclusief btw.</li>
+      </ol>
+    </div>
+
+    <p class="err" id="err" hidden></p>
+    <button class="btn" type="submit" id="payBtn"><span id="payTxt">Doorgaan naar betalen</span></button>
+    <div class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Veilig betalen via Stripe</div>
+  </form>
+
+  <p class="foot">Vragen? <a href="https://wa.me/31681609726" target="_blank" rel="noopener">WhatsApp ons</a><br>© 2026 Quantum</p>
+</main>
+
+<script>
+var PAY_URL = "https://buy.stripe.com/eVq9AM18sdR7d4ifTO2wU09";
+var FORM_ENDPOINT = "/api/request";
+
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+
+  function tog(e){ e.preventDefault(); var b=$("tbody"); b.hidden=!b.hidden; $("tbtn").setAttribute("aria-expanded", !b.hidden); }
+  $("tbtn").addEventListener("click", tog);
+  $("tbtn").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" ") tog(e); });
+  $("terms").addEventListener("change", function(){ $("termsRow").classList.remove("bad"); });
+  document.querySelectorAll(".fld input").forEach(function(i){ i.addEventListener("input", function(){ i.parentNode.classList.remove("bad"); }); });
+
+  $("co").addEventListener("submit", function(e){
+    e.preventDefault();
+    var err = $("err"), btn = $("payBtn");
+    var fn=$("fn").value.trim(), ln=$("ln").value.trim(), em=$("em").value.trim(), ph=$("ph").value.replace(/[^\d+]/g,""), cn=$("cn").value.trim();
+    var bad = [];
+    if(!fn) bad.push("fn"); if(!ln) bad.push("ln");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) bad.push("em");
+    if(ph.replace(/\D/g,"").length < 9) bad.push("ph");
+    bad.forEach(function(id){ $(id).parentNode.classList.add("bad"); });
+    if(bad.length){ err.textContent = "Vul je naam, e-mail en telefoonnummer in."; err.hidden=false; $(bad[0]).focus(); return; }
+    if(!$("terms").checked){ $("termsRow").classList.add("bad"); err.textContent = "Ga akkoord met de voorwaarden om door te gaan."; err.hidden=false; return; }
+    err.hidden = true;
+    if(btn.disabled) return;
+    btn.disabled = true; $("payTxt").textContent = "Even geduld…";
+
+    var d = {
+      name: fn + " " + ln + (cn ? " (" + cn + ")" : ""),
+      phone: ph, email: em, member: false, website: $("website").value,
+      source: "checkout"
+    };
+    var save = (FORM_ENDPOINT && location.protocol !== "file:")
+      ? fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),keepalive:true}).catch(function(){})
+      : Promise.resolve();
+    Promise.race([save, new Promise(function(r){ setTimeout(r, 2500); })]).then(function(){
+      location.href = PAY_URL + (PAY_URL.indexOf("?")<0?"?":"&") + "prefilled_email=" + encodeURIComponent(em);
+    });
+  });
+})();
+</script>
+</body>
+</html>
