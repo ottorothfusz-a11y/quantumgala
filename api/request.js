@@ -30,7 +30,7 @@ const COPY = {
   member: {
     subject: f => `Je member-plek voor het gala, ${f}`,
     title: f => `Bijna klaar, ${f}.`,
-    intro: "Je gegevens voor het Quantum Gala zijn binnen, met het member-tarief van €300 excl. btw. Heb je de betaling al afgerond? Dan staat je plek vast.",
+    intro: "Je gegevens voor het Quantum Gala zijn binnen, met het member-tarief van €300. Heb je de betaling al afgerond? Dan staat je plek vast.",
     steps: [
       ["Betaling", "Nog niet afgerond? Gebruik de knop hieronder."],
       ["Bevestiging", "Na je betaling krijg je een bevestiging van ons en een betaalbewijs van Stripe."],
