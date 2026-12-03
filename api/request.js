@@ -33,10 +33,32 @@ const COPY = {
     intro: "Je gegevens voor het Quantum Gala zijn binnen, met het member-tarief van €300 excl. btw. Heb je de betaling al afgerond? Dan staat je plek vast.",
     steps: [
       ["Betaling", "Nog niet afgerond? Gebruik de knop hieronder."],
-      ["Bevestiging", "Na je betaling krijg je een betaalbewijs van Stripe."],
+      ["Bevestiging", "Na je betaling krijg je een bevestiging van ons en een betaalbewijs van Stripe."],
       ["Locatie en programma", "Die ontvang je voor 19 december per e-mail."],
     ],
     button: ["Betaling afronden", `${SITE}/member`],
+  },
+  checkout: {
+    subject: f => `Je plek voor het gala, ${f}`,
+    title: f => `Bijna klaar, ${f}.`,
+    intro: "Je gegevens voor het Quantum Gala zijn binnen. Heb je de betaling al afgerond? Dan staat je plek vast.",
+    steps: [
+      ["Betaling", "Nog niet afgerond? Gebruik de knop hieronder."],
+      ["Bevestiging", "Na je betaling krijg je een bevestiging van ons en een betaalbewijs van Stripe."],
+      ["Locatie en programma", "Die ontvang je voor 19 december per e-mail."],
+    ],
+    button: ["Betaling afronden", `${SITE}/checkout`],
+  },
+  paid: {
+    subject: f => `Je plek staat vast, ${f}`,
+    title: f => `Je plek staat vast, ${f}.`,
+    intro: "Je betaling voor het Quantum Gala is binnen. Welkom aan tafel op 19 december.",
+    steps: [
+      ["Betaalbewijs", "Die heb je los van Stripe ontvangen."],
+      ["Locatie en programma", "Die ontvang je voor 19 december per e-mail."],
+      ["Dresscode", "Black tie."],
+    ],
+    button: null,
   },
   sponsor: {
     subject: f => `Je partneraanvraag, ${f}`,
@@ -54,6 +76,7 @@ const COPY = {
 function kindOf(source) {
   if (source === "sponsor") return "sponsor";
   if (String(source).startsWith("member")) return "member";
+  if (String(source).startsWith("checkout")) return "checkout";
   return "site";
 }
 
@@ -199,3 +222,6 @@ module.exports = async (req, res) => {
 };
 
 module.exports.confirmationHtml = confirmationHtml;
+module.exports.confirmationText = confirmationText;
+module.exports.COPY = COPY;
+module.exports.sendEmail = sendEmail;
