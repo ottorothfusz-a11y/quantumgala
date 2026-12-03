@@ -139,6 +139,7 @@ var FORM_ENDPOINT = "/api/request";
 
 (function(){
   var $ = function(id){return document.getElementById(id)};
+  try { var p = JSON.parse(sessionStorage.getItem("qg-checkout") || "null"); if (p) { var nn = String(p.name || "").trim().split(/\s+/); $("fn").value = nn.shift() || ""; $("ln").value = nn.join(" "); $("em").value = p.email || ""; $("ph").value = p.phone || ""; } } catch (x) {}
 
   function tog(e){ e.preventDefault(); var b=$("tbody"); b.hidden=!b.hidden; $("tbtn").setAttribute("aria-expanded", !b.hidden); }
   $("tbtn").addEventListener("click", tog);
