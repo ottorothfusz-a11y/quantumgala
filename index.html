@@ -508,8 +508,8 @@ a.co .ig{width:20px;height:20px;color:var(--ink3);margin-left:auto;align-self:fl
     <div class="partner"><span class="pav"><img src="pg-heritageclass.jpg" alt=""><img src="pg-clasysociety.jpg" alt=""></span><span><span class="pl">In partnership with</span><span class="ps">With</span> <a href="https://www.instagram.com/heritageclass" target="_blank" rel="noopener">heritageclass</a> &amp; <a href="https://www.instagram.com/clasysociety" target="_blank" rel="noopener">clasysociety</a></span><span class="pn">2.2M</span></div>
     <h1>Quantum Gala.</h1>
     <p>One time open for non-members.</p>
-    <a class="btn js-go" href="#reserve" style="margin-top:24px">Request your seat</a>
-    <div class="scarce">Only <b class="m-left">10</b> seats for non-members · by selection<span class="js-dl"></span></div>
+    <a class="btn js-go" href="#reserve" style="margin-top:24px">Get your seat</a>
+    <div class="scarce">Only <b class="m-left">10</b> seats for non-members<span class="js-dl"></span></div>
     <div class="who js-who"></div>
   </div>
 </header>
@@ -573,15 +573,15 @@ a.co .ig{width:20px;height:20px;color:var(--ink3);margin-left:auto;align-self:fl
 <section id="reserve" class="tight" style="padding-top:0">
   <div class="w">
     <div class="card2">
-      <h2 class="h2">Request your <span class="g">seat.</span></h2>
-      <p class="sub">We review every request and contact you on WhatsApp about tickets and availability.</p>
+      <h2 class="h2">Get your <span class="g">seat.</span></h2>
+      <p class="sub">Fill in your details and continue to the secure checkout. Quantum members get their own rate.</p>
       <form class="lf js-form" novalidate>
         <input name="name" id="nm" autocomplete="name" placeholder="Full name" aria-label="Full name" required>
         <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp number" aria-label="WhatsApp number" required>
         <input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
         <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
         <label class="mchk"><input type="checkbox" name="member"><span>I'm a Quantum member</span></label>
-        <button class="btn" type="submit">Request your seat</button>
+        <button class="btn" type="submit">Continue to checkout</button>
         <p class="err" hidden>Fill in your name, a valid number and email.</p>
       </form>
       <div class="ok2" hidden role="status"><b>Request received.</b> We'll contact you on WhatsApp within 48 hours.</div>
@@ -611,7 +611,7 @@ a.co .ig{width:20px;height:20px;color:var(--ink3);margin-left:auto;align-self:fl
   </div>
 </div>
 
-<div class="mbar" id="mbar"><span><b class="m-left">10</b> seats for non-members</span><a class="btn" href="#reserve" style="padding:11px 20px;font-size:15px">Request seat</a></div>
+<div class="mbar" id="mbar"><span><b class="m-left">10</b> seats for non-members</span><a class="btn" href="#reserve" style="padding:11px 20px;font-size:15px">Get seat</a></div>
 
 <script>
 // ---- edit these ----
@@ -674,6 +674,7 @@ var VALUES = {dinner:0, seat:0, guide:0, playbook:0, photos:0, box:0, call:0}; /
       if(btn.disabled)return;
       err.hidden=true;
       if(mb&&mb.checked){try{sessionStorage.setItem("qg-member",JSON.stringify({name:nm,phone:ph,email:em}))}catch(x){}location.href="/member";return}
+      try{sessionStorage.setItem("qg-checkout",JSON.stringify({name:nm,phone:ph,email:em}))}catch(x){}location.href="/checkout";return;
       var d={name:nm,phone:ph,email:em,website:f.website.value,source:location.hash==="#reserve"?"youtube":"site"};
       var live=FORM_ENDPOINT&&location.protocol!=="file:"&&!/claude\.ai|claudeusercontent/.test(location.host);
       if(!live){done();return}
