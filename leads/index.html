@@ -172,6 +172,10 @@
            d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
   }
 
+  /* oude NL-codes uit de gespreksnotities naar de codes van de database */
+  var MAP = {nieuw:"new",gesprek:"contacted",wacht:"waiting",bevestigd:"confirmed",
+             betaald:"paid",genodigde:"invited",afgehaakt:"declined",onbekend:"unknown"};
+
   /* map een Supabase-rij naar wat het scherm toont, aangevuld met de gespreksnotities */
   function fromRow(r){
     var c = CTX[key(r.phone)] || {};
@@ -181,7 +185,7 @@
       tel: r.phone || "",
       mail: r.email || "",
       aangemeld: dstr(r.created_at),
-      status: (r.status && r.status !== "new") ? r.status : (c.status || "new"),
+      status: (r.status && r.status !== "new") ? r.status : (MAP[c.status] || c.status || "new"),
       eigenaar: r.owner || c.eigenaar || "",
       notitie: r.note || c.notitie || "",
       laatst: c.laatst || "",
