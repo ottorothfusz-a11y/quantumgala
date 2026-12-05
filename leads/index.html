@@ -181,7 +181,7 @@
       tel: r.phone || "",
       mail: r.email || "",
       aangemeld: dstr(r.created_at),
-      status: r.status || (c.status ? c.status : "new"),
+      status: (r.status && r.status !== "new") ? r.status : (c.status || "new"),
       eigenaar: r.owner || c.eigenaar || "",
       notitie: r.note || c.notitie || "",
       laatst: c.laatst || "",
