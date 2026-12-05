@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quantum Gala — leads</title>
+<style>
+  :root{
+    --bg:#070707; --panel:#0e0e0e; --line:rgba(255,255,255,.10);
+    --txt:#fff; --dim:rgba(255,255,255,.56); --dimmer:rgba(255,255,255,.34);
+    --mint:#AAD7B6; --warn:#E8C16B; --bad:#E08A8A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.45;font-size:14px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  a{color:inherit}
+
+  /* ---- code gate ---- */
+  #gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;
+    align-items:center;justify-content:center;padding:24px}
+  .gatebox{width:100%;max-width:330px;text-align:center}
+  .logo{font-size:26px;letter-spacing:-.025em;margin-bottom:6px}
+  .logo b{font-weight:400}.logo .m{color:var(--mint)}
+  .gatebox p{color:var(--dimmer);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:26px}
+  #code{width:100%;background:#0c0c0c;border:1px solid var(--line);border-radius:12px;color:#fff;
+    font:inherit;font-size:30px;letter-spacing:.5em;text-align:center;padding:16px 10px 16px 24px;outline:none}
+  #code:focus{border-color:rgba(170,215,183,.55)}
+  #gate .err{color:var(--bad);font-size:12.5px;margin-top:12px;min-height:18px;letter-spacing:0;text-transform:none}
+
+  /* ---- header ---- */
+  header{position:sticky;top:0;z-index:20;background:rgba(7,7,7,.86);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:14px;height:58px;flex-wrap:nowrap}
+  .top .l{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .top .l h1{font-size:17px;font-weight:400;letter-spacing:-.02em;white-space:nowrap}
+  .sync{font-size:11px;color:var(--dimmer);white-space:nowrap}
+  .sync.on{color:var(--mint)}
+  .btn{background:transparent;border:1px solid var(--line);color:rgba(255,255,255,.8);border-radius:99px;
+    padding:7px 15px;font:inherit;font-size:12.5px;cursor:pointer;transition:all .2s;white-space:nowrap}
+  .btn:hover{border-color:rgba(255,255,255,.45);color:#fff}
+  .btn.primary{background:#fff;color:#070707;border-color:#fff;font-weight:500}
+  .btn.primary:hover{background:#e9e9e9}
+
+  /* ---- stats ---- */
+  .stats{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0 14px}
+  .stat{background:var(--panel);padding:12px 13px;cursor:pointer;transition:background .2s}
+  .stat:hover{background:#151515}
+  .stat.sel{background:#1b1b1b}
+  .stat b{display:block;font-size:21px;font-weight:400;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat span{display:block;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dimmer);margin-top:3px}
+  .stat.k-open b{color:var(--warn)} .stat.k-paid b{color:var(--mint)}
+
+  .bar{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:16px}
+  .bar i{display:block;height:100%;background:var(--mint);width:0;transition:width .6s cubic-bezier(.3,.8,.3,1)}
+
+  .tools{display:flex;gap:9px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  #q{flex:1;min-width:180px;background:#0c0c0c;border:1px solid var(--line);border-radius:9px;color:#fff;
+    font:inherit;font-size:13.5px;padding:9px 13px;outline:none}
+  #q:focus{border-color:rgba(170,215,183,.5)}
+
+  /* ---- list ---- */
+  .row{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:13px 15px;margin-bottom:9px}
+  .row.done{opacity:.55}
+  .r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .nm{font-size:15px;font-weight:500;letter-spacing:-.012em}
+  .pill{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:5px;
+    border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .pill.lid{border-color:rgba(170,215,183,.4);color:var(--mint)}
+  .pill.st{font-weight:500}
+  .st-betaald{background:var(--mint);color:#07120b;border-color:var(--mint)}
+  .st-bevestigd{border-color:rgba(170,215,183,.6);color:var(--mint)}
+  .st-gesprek{border-color:rgba(232,193,107,.6);color:var(--warn)}
+  .st-wacht{border-color:var(--line);color:var(--dim)}
+  .st-nieuw{border-color:rgba(255,255,255,.4);color:#fff}
+  .st-genodigde{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.75)}
+  .st-afgehaakt{border-color:rgba(224,138,138,.5);color:var(--bad)}
+  .st-onbekend{border-color:var(--line);color:var(--dimmer)}
+  .spacer{flex:1}
+  .meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:7px;font-size:12.5px;color:var(--dim)}
+  .meta a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.18)}
+  .meta a:hover{border-color:var(--mint);color:#fff}
+  .note{margin-top:7px;font-size:12.5px;color:var(--dimmer);line-height:1.5}
+  .ctl{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap;
+    padding-top:11px;border-top:1px solid rgba(255,255,255,.06)}
+  select{background:#0c0c0c;border:1px solid var(--line);border-radius:8px;color:#fff;font:inherit;
+    font-size:12.5px;padding:6px 9px;outline:none;cursor:pointer}
+  select:focus{border-color:rgba(170,215,183,.5)}
+  .chk{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--dim);cursor:pointer;
+    border:1px solid var(--line);border-radius:8px;padding:6px 11px;user-select:none;transition:all .2s}
+  .chk input{accent-color:#AAD7B6;width:14px;height:14px;cursor:pointer}
+  .chk.on{border-color:rgba(170,215,183,.5);color:#fff}
+  .empty{text-align:center;color:var(--dimmer);padding:50px 0;font-size:13.5px}
+
+  footer{color:var(--dimmer);font-size:11.5px;padding:26px 0 40px;text-align:center;letter-spacing:.04em}
+
+  @media (max-width:900px){ .stats{grid-template-columns:repeat(4,1fr)} }
+  @media (max-width:560px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .top h1{font-size:15px}
+    .wrap{padding:0 14px}
+    .row{padding:12px 13px}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gatebox">
+    <div class="logo"><b>Quantum</b> <b class="m">Gala</b></div>
+    <p>Leadoverzicht</p>
+    <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="····">
+    <div class="err" id="gerr"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+<header>
+  <div class="wrap top">
+    <div class="l">
+      <h1>Quantum Gala · leads</h1>
+      <span class="sync" id="sync">lokaal</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="refreshBtn">Ververs</button>
+      <button class="btn" id="csvBtn">CSV</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="tools">
+    <input id="q" placeholder="Zoek op naam, nummer of notitie…">
+    <button class="btn" id="clearF">Alles tonen</button>
+  </div>
+  <div id="list"></div>
+  <footer>Quantum Gala · 19 december 2026 · <span id="stamp">—</span></footer>
+</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var CODE = "2501";                 // <-- viercijferige toegangscode
+  var API  = "/api/leads";
+  var SEED = [{"id": "L01", "naam": "Steven Smit", "tel": "+31643050997", "mail": "investmentsmit@outlook.com", "aangemeld": "25-11 00:23", "status": "betaald", "eigenaar": "Sophie", "laatst": "1-12 14:38", "notitie": "Betaald met creditcard. Vraagt nog om een factuur.", "lid": "ja"}, {"id": "L02", "naam": "Diler Sharif", "tel": "+31628614661", "mail": "info@dhousing-amsterdam.com", "aangemeld": "24-11 14:37", "status": "betaald", "eigenaar": "Sophie", "laatst": "1-12 12:56", "notitie": "Bevestigd en checkoutlink gehad. Betaald volgens Otto - even verifieren in Stripe.", "lid": "ja"}, {"id": "L03", "naam": "Interstellartis B.V.", "tel": "+31623746336", "mail": "info@dys.nl", "aangemeld": "24-11 14:41", "status": "bevestigd", "eigenaar": "Sophie", "laatst": "26-11 10:37", "notitie": "Zei 'uiteraard' op de 19e. Heeft nog geen ticketlink gehad.", "lid": "ja"}, {"id": "L04", "naam": "Bryan smit", "tel": "+31646720411", "mail": "bryansmit296@gmail.com", "aangemeld": "25-11 13:11", "status": "bevestigd", "eigenaar": "Sophie", "laatst": "27-11 21:46", "notitie": "Komt samen met zijn broer. Wacht op de toegezegde brochure en ticketinfo.", "lid": "ja"}, {"id": "L05", "naam": "Ridder Hidde CJ von Devivere", "tel": "+31615488087", "mail": "hdevivere@gmail.com", "aangemeld": "24-11 13:23", "status": "wacht", "eigenaar": "Sophie", "laatst": "2-12 13:03", "notitie": "2 jaar lid. Memberlink met 70% gestuurd. Wil compagnon Daniel meenemen.", "lid": "ja"}, {"id": "L06", "naam": "Sebastiaan Sybrandy", "tel": "+31641831005", "mail": "sebastiaansybrandy@gmail.com", "aangemeld": "25-11 13:36", "status": "gesprek", "eigenaar": "Sophie", "laatst": "26-11 12:51", "notitie": "4 jaar lid, trader. Vroeg op 26 nov hoe laat en waar - nog onbeantwoord.", "lid": "ja"}, {"id": "L07", "naam": "Maikel Duitscher", "tel": "+31681515899", "mail": "maikelduitscher@upcmail.nl", "aangemeld": "25-11 07:47", "status": "gesprek", "eigenaar": "Sophie", "laatst": "1-12 07:42", "notitie": "19 dec in NL. Zegt zelf nog geen ticket te hebben gekocht.", "lid": "onbekend"}, {"id": "L08", "naam": "Boris Veenendaal", "tel": "+31627916123", "mail": "boris.veenendaal@gmail.com", "aangemeld": "24-11 16:49", "status": "gesprek", "eigenaar": "Sophie", "laatst": "26-11 18:36", "notitie": "Core member sinds begin 2024. Vroeg hoeveel gasten en of locatie bekend is.", "lid": "ja"}, {"id": "L09", "naam": "Mike Tromp", "tel": "+31628187268", "mail": "mike.tromp96@gmail.com", "aangemeld": "24-11 16:11", "status": "gesprek", "eigenaar": "Sophie", "laatst": "2-12 15:42", "notitie": "Geen lid, binnengekomen via Tijn Strikker. AI-automatisering en daytrader.", "lid": "nee"}, {"id": "L10", "naam": "Jarno Gadaen", "tel": "+34661841723", "mail": "jarno120@hotmail.com", "aangemeld": "25-11 08:51", "status": "gesprek", "eigenaar": "Sophie", "laatst": "26-11", "notitie": "Woont in Spanje, vanaf 18 dec in NL. Wij hebben nooit teruggeappt.", "lid": "onbekend"}, {"id": "L11", "naam": "Dogukan", "tel": "+31616821591", "mail": "", "aangemeld": "3-12 15:39", "status": "gesprek", "eigenaar": "Sophie", "laatst": "3-12 17:56", "notitie": "Vroeg wat een ticket kost. Zijn antwoord 'nee, geen lid' staat nog ongelezen.", "lid": "nee"}, {"id": "L12", "naam": "Sven Schilten", "tel": "+31646963397", "mail": "", "aangemeld": "3-12 15:39", "status": "gesprek", "eigenaar": "Sophie", "laatst": "3-12 16:45", "notitie": "Deze maand in NL. Geen lid, doorgestuurd door een vriend. Concept staat half af.", "lid": "nee"}, {"id": "L13", "naam": "Chiel", "tel": "+31639009561", "mail": "me@chielkraai.com", "aangemeld": "26-11 09:00", "status": "genodigde", "eigenaar": "Robert", "laatst": "26-11 14:24", "notitie": "Genodigde van Robert, geen ticketlink sturen. Wil uitdrukkelijk geen geautomatiseerde berichten.", "lid": "nee"}, {"id": "L14", "naam": "Ralph Bethlem", "tel": "+31630341243", "mail": "ralphbethlem@icloud.com", "aangemeld": "24-11 23:23", "status": "wacht", "eigenaar": "Sophie", "laatst": "26-11 18:16", "notitie": "Lid vanaf dag 1. Brochure en 300 euro gestuurd. Zei 'hoogstwaarschijnlijk wel'.", "lid": "ja"}, {"id": "L15", "naam": "Louis De Roo", "tel": "+32479552022", "mail": "louis.de.roo1@gmail.com", "aangemeld": "25-11 10:04", "status": "wacht", "eigenaar": "Sophie", "laatst": "26-11 18:23", "notitie": "Komt uit Belgie, eerste event. Wil de locatie weten om een overnachting te regelen.", "lid": "ja"}, {"id": "L16", "naam": "Kenz Tates", "tel": "+31624726666", "mail": "kenz@taets.com", "aangemeld": "26-11 08:06", "status": "wacht", "eigenaar": "Sophie", "laatst": "26-11 18:17", "notitie": "Eigenaar Taets Art & Event Park, vriend van Robert Nass. 'Waarschijnlijk' in NL.", "lid": "nee"}, {"id": "L17", "naam": "Joe Hoogland", "tel": "+31639626387", "mail": "hooglandjoe4@gmail.com", "aangemeld": "24-11 22:49", "status": "wacht", "eigenaar": "Sophie", "laatst": "26-11 17:03", "notitie": "19 dec in NL. Vraag over hoe hij Quantum kent staat nog open.", "lid": "onbekend"}, {"id": "L18", "naam": "Joel De graaf", "tel": "+31623550000", "mail": "refrescocrypto@gmail.com", "aangemeld": "25-11 10:43", "status": "wacht", "eigenaar": "Sophie", "laatst": "1-12 12:47", "notitie": "Crypto sinds 2016, daarnaast bouw en vastgoed.", "lid": "onbekend"}, {"id": "L19", "naam": "Joshua", "tel": "+971559554267", "mail": "", "aangemeld": "3-12 15:39", "status": "wacht", "eigenaar": "Sophie", "laatst": "3-12 19:22", "notitie": "Zei: laat ik zsm weten. Opvolgen rond 8-10 dec.", "lid": "onbekend"}, {"id": "L20", "naam": "Sander", "tel": "+31652028816", "mail": "", "aangemeld": "3-12 15:38", "status": "wacht", "eigenaar": "Sophie", "laatst": "3-12 15:38", "notitie": "Nog geen reactie.", "lid": "onbekend"}, {"id": "L21", "naam": "Merlijn", "tel": "+971585796008", "mail": "", "aangemeld": "3-12 15:38", "status": "wacht", "eigenaar": "Sophie", "laatst": "3-12 15:38", "notitie": "Nog geen reactie.", "lid": "onbekend"}, {"id": "L22", "naam": "Dave", "tel": "+31684493054", "mail": "", "aangemeld": "3-12 15:38", "status": "wacht", "eigenaar": "Sophie", "laatst": "3-12 15:38", "notitie": "Nog geen reactie.", "lid": "onbekend"}, {"id": "L23", "naam": "Laurence De Wilde", "tel": "+31615136956", "mail": "laurence@vandesocials.nl", "aangemeld": "24-11 14:02", "status": "wacht", "eigenaar": "Sophie", "laatst": "24-11 14:02", "notitie": "Opgevolgd.", "lid": "onbekend"}, {"id": "L24", "naam": "Richard Broersen", "tel": "+31610245420", "mail": "richard_broersen@hotmail.com", "aangemeld": "24-11 14:24", "status": "afgehaakt", "eigenaar": "Sophie", "laatst": "27-11", "notitie": "Slaat de uitnodiging af na overleg thuis.", "lid": "onbekend"}, {"id": "L25", "naam": "Ruben Smit", "tel": "+31621898305", "mail": "ruben_smit@hotmail.com", "aangemeld": "25-11 08:05", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}, {"id": "L26", "naam": "Chris", "tel": "+31641148588", "mail": "c.meijers81@gmail.com", "aangemeld": "24-11 20:21", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}, {"id": "L27", "naam": "Eddy Leeman", "tel": "+31616122600", "mail": "leemaneddy@gmail.com", "aangemeld": "24-11 16:49", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}, {"id": "L28", "naam": "Mounir El Aouad", "tel": "+31639380514", "mail": "m.elaouad@hotmail.com", "aangemeld": "24-11 15:52", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}, {"id": "L29", "naam": "Tijn Strikker", "tel": "+31648358835", "mail": "tijnstrikker@gmail.com", "aangemeld": "24-11 14:39", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "Referrer van Mike Tromp. Eigen status onbekend.", "lid": "ja"}, {"id": "L30", "naam": "Niels Valk", "tel": "+31681116364", "mail": "nielsvalk0104@gmail.com", "aangemeld": "24-11 13:39", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}, {"id": "L31", "naam": "Bart Bax", "tel": "+32471328984", "mail": "bartbax@hotmail.com", "aangemeld": "24-11 13:24", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}, {"id": "L32", "naam": "Daniel Betting", "tel": "+31624111969", "mail": "danielbetting36@gmail.com", "aangemeld": "24-11 13:19", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}, {"id": "L33", "naam": "Talisha Simons", "tel": "+32469160777", "mail": "t.alishaa_@hotmail.com", "aangemeld": "24-11 13:32", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}, {"id": "L34", "naam": "Mathilde van de Putte", "tel": "+31634014849", "mail": "mathildevdputte@hotmail.com", "aangemeld": "24-11 13:29", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}, {"id": "L35", "naam": "Bianka Vossenaar", "tel": "+31683187889", "mail": "bvossenaar@vx01labs.com", "aangemeld": "24-11 13:23", "status": "onbekend", "eigenaar": "", "laatst": "", "notitie": "", "lid": "onbekend"}];
+
+  var STATUSES = [
+    ["new","Nieuw"],["contacted","Actief in gesprek"],["waiting","Wacht op hen"],
+    ["confirmed","Bevestigd"],["paid","Betaald"],["invited","Genodigde Robert"],
+    ["declined","Afgehaakt"],["unknown","Onbekend"]
+  ];
+  var OWNERS = ["","Sophie","Otto","Robert"];
+  var CTX = {"643050997": {"notitie": "Betaald met creditcard. Vraagt nog om een factuur.", "lid": "ja", "laatst": "1-12 14:38", "eigenaar": "Sophie", "status": "betaald"}, "628614661": {"notitie": "Bevestigd en checkoutlink gehad. Betaald volgens Otto - even verifieren in Stripe.", "lid": "ja", "laatst": "1-12 12:56", "eigenaar": "Sophie", "status": "betaald"}, "623746336": {"notitie": "Zei 'uiteraard' op de 19e. Heeft nog geen ticketlink gehad.", "lid": "ja", "laatst": "26-11 10:37", "eigenaar": "Sophie", "status": "bevestigd"}, "646720411": {"notitie": "Komt samen met zijn broer. Wacht op de toegezegde brochure en ticketinfo.", "lid": "ja", "laatst": "27-11 21:46", "eigenaar": "Sophie", "status": "bevestigd"}, "615488087": {"notitie": "2 jaar lid. Memberlink met 70% gestuurd. Wil compagnon Daniel meenemen.", "lid": "ja", "laatst": "2-12 13:03", "eigenaar": "Sophie", "status": "wacht"}, "641831005": {"notitie": "4 jaar lid, trader. Vroeg op 26 nov hoe laat en waar - nog onbeantwoord.", "lid": "ja", "laatst": "26-11 12:51", "eigenaar": "Sophie", "status": "gesprek"}, "681515899": {"notitie": "19 dec in NL. Zegt zelf nog geen ticket te hebben gekocht.", "lid": "onbekend", "laatst": "1-12 07:42", "eigenaar": "Sophie", "status": "gesprek"}, "627916123": {"notitie": "Core member sinds begin 2024. Vroeg hoeveel gasten en of locatie bekend is.", "lid": "ja", "laatst": "26-11 18:36", "eigenaar": "Sophie", "status": "gesprek"}, "628187268": {"notitie": "Geen lid, binnengekomen via Tijn Strikker. AI-automatisering en daytrader.", "lid": "nee", "laatst": "2-12 15:42", "eigenaar": "Sophie", "status": "gesprek"}, "661841723": {"notitie": "Woont in Spanje, vanaf 18 dec in NL. Wij hebben nooit teruggeappt.", "lid": "onbekend", "laatst": "26-11", "eigenaar": "Sophie", "status": "gesprek"}, "616821591": {"notitie": "Vroeg wat een ticket kost. Zijn antwoord 'nee, geen lid' staat nog ongelezen.", "lid": "nee", "laatst": "3-12 17:56", "eigenaar": "Sophie", "status": "gesprek"}, "646963397": {"notitie": "Deze maand in NL. Geen lid, doorgestuurd door een vriend. Concept staat half af.", "lid": "nee", "laatst": "3-12 16:45", "eigenaar": "Sophie", "status": "gesprek"}, "639009561": {"notitie": "Genodigde van Robert, geen ticketlink sturen. Wil uitdrukkelijk geen geautomatiseerde berichten.", "lid": "nee", "laatst": "26-11 14:24", "eigenaar": "Robert", "status": "genodigde"}, "630341243": {"notitie": "Lid vanaf dag 1. Brochure en 300 euro gestuurd. Zei 'hoogstwaarschijnlijk wel'.", "lid": "ja", "laatst": "26-11 18:16", "eigenaar": "Sophie", "status": "wacht"}, "479552022": {"notitie": "Komt uit Belgie, eerste event. Wil de locatie weten om een overnachting te regelen.", "lid": "ja", "laatst": "26-11 18:23", "eigenaar": "Sophie", "status": "wacht"}, "624726666": {"notitie": "Eigenaar Taets Art & Event Park, vriend van Robert Nass. 'Waarschijnlijk' in NL.", "lid": "nee", "laatst": "26-11 18:17", "eigenaar": "Sophie", "status": "wacht"}, "639626387": {"notitie": "19 dec in NL. Vraag over hoe hij Quantum kent staat nog open.", "lid": "onbekend", "laatst": "26-11 17:03", "eigenaar": "Sophie", "status": "wacht"}, "623550000": {"notitie": "Crypto sinds 2016, daarnaast bouw en vastgoed.", "lid": "onbekend", "laatst": "1-12 12:47", "eigenaar": "Sophie", "status": "wacht"}, "559554267": {"notitie": "Zei: laat ik zsm weten. Opvolgen rond 8-10 dec.", "lid": "onbekend", "laatst": "3-12 19:22", "eigenaar": "Sophie", "status": "wacht"}, "652028816": {"notitie": "Nog geen reactie.", "lid": "onbekend", "laatst": "3-12 15:38", "eigenaar": "Sophie", "status": "wacht"}, "585796008": {"notitie": "Nog geen reactie.", "lid": "onbekend", "laatst": "3-12 15:38", "eigenaar": "Sophie", "status": "wacht"}, "684493054": {"notitie": "Nog geen reactie.", "lid": "onbekend", "laatst": "3-12 15:38", "eigenaar": "Sophie", "status": "wacht"}, "615136956": {"notitie": "Opgevolgd.", "lid": "onbekend", "laatst": "24-11 14:02", "eigenaar": "Sophie", "status": "wacht"}, "610245420": {"notitie": "Slaat de uitnodiging af na overleg thuis.", "lid": "onbekend", "laatst": "27-11", "eigenaar": "Sophie", "status": "afgehaakt"}, "621898305": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}, "641148588": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}, "616122600": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}, "639380514": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}, "648358835": {"notitie": "Referrer van Mike Tromp. Eigen status onbekend.", "lid": "ja", "laatst": "", "eigenaar": "", "status": "onbekend"}, "681116364": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}, "471328984": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}, "624111969": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}, "469160777": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}, "634014849": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}, "683187889": {"notitie": "", "lid": "onbekend", "laatst": "", "eigenaar": "", "status": "onbekend"}};                 // notities uit de WhatsApp-gesprekken, op nummer
+  var state = { leads: [], updatedAt: 0 };
+  var filter = null, query = "", pullT = null, remote = false, migrated = true;
+
+  /* ---------- helpers ---------- */
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function label(k){ for(var i=0;i<STATUSES.length;i++) if(STATUSES[i][0]===k) return STATUSES[i][1]; return k; }
+  function byId(id){ for(var i=0;i<state.leads.length;i++) if(String(state.leads[i].id)===String(id)) return state.leads[i]; }
+  function key(tel){ return String(tel||"").replace(/\D/g,"").slice(-9); }
+  function dstr(iso){
+    if(!iso) return "";
+    var d=new Date(iso); if(isNaN(d)) return "";
+    return d.toLocaleDateString("nl-NL",{day:"numeric",month:"short"})+" "+
+           d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+  }
+
+  /* map een Supabase-rij naar wat het scherm toont, aangevuld met de gespreksnotities */
+  function fromRow(r){
+    var c = CTX[key(r.phone)] || {};
+    return {
+      id: r.id,
+      naam: r.name || "(geen naam)",
+      tel: r.phone || "",
+      mail: r.email || "",
+      aangemeld: dstr(r.created_at),
+      status: r.status || (c.status ? c.status : "new"),
+      eigenaar: r.owner || c.eigenaar || "",
+      notitie: r.note || c.notitie || "",
+      laatst: c.laatst || "",
+      lid: c.lid || "onbekend",
+      bron: r.source || "",
+      geappt: !!r.texted,
+      opgevolgd: !!r.followed
+    };
+  }
+
+  /* ---------- storage ---------- */
+  function local(){ try{ return JSON.parse(localStorage.getItem("qg_leads")||"null"); }catch(e){ return null; } }
+  function saveLocal(){ try{ localStorage.setItem("qg_leads", JSON.stringify(state)); }catch(e){} }
+
+  function pull(){
+    return fetch(API,{cache:"no-store"}).then(function(r){
+      if(!r.ok) throw 0;
+      return r.json();
+    }).then(function(d){
+      if(!d || !Array.isArray(d.rows)) throw 0;
+      remote = true;
+      migrated = d.migrated !== false;
+      state = { leads: d.rows.map(fromRow), updatedAt: Date.now() };
+      saveLocal(); render();
+    }).catch(function(){
+      remote = false;
+      if(!state.leads.length){
+        var l = local();
+        state = (l && l.leads && l.leads.length) ? l : { leads: SEED.map(seedRow), updatedAt: 0 };
+        render();
+      } else { setSync(); }
+    });
+  }
+
+  function seedRow(l){
+    return { id:l.id, naam:l.naam, tel:l.tel, mail:l.mail, aangemeld:l.aangemeld,
+             status:({gesprek:"contacted",wacht:"waiting",bevestigd:"confirmed",betaald:"paid",
+                      genodigde:"invited",afgehaakt:"declined",onbekend:"unknown",nieuw:"new"})[l.status]||"new",
+             eigenaar:l.eigenaar, notitie:l.notitie, laatst:l.laatst, lid:l.lid,
+             bron:"", geappt:false, opgevolgd:false };
+  }
+
+  function patch(id, obj){
+    saveLocal();
+    if(!remote) { setSync(); return; }
+    fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({id:id, patch:obj})})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(){ state.updatedAt=Date.now(); setSync(); })
+      .catch(function(){
+        var el=document.getElementById("sync");
+        el.textContent="opslaan mislukt"; el.className="sync";
+      });
+  }
+
+  function setSync(){
+    var el=document.getElementById("sync");
+    if(remote && migrated){ el.textContent="live"; el.className="sync on";
+      el.title="Gedeeld met iedereen die deze pagina opent"; }
+    else if(remote && !migrated){ el.textContent="alleen-lezen"; el.className="sync";
+      el.title="Draai supabase-leads.sql in Supabase om te kunnen afvinken"; }
+    else { el.textContent="lokaal"; el.className="sync";
+      el.title="Geen verbinding met de database - wijzigingen blijven in deze browser"; }
+    var d = state.updatedAt ? new Date(state.updatedAt) : null;
+    document.getElementById("stamp").textContent = d
+      ? "bijgewerkt " + d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})
+      : "nog niet opgehaald";
+  }
+
+  /* ---------- render ---------- */
+  function counts(){
+    var c={totaal:state.leads.length,open:0,betaald:0,bevestigd:0,wacht:0,onbekend:0,afgehaakt:0};
+    state.leads.forEach(function(l){
+      if(l.status==="contacted"||l.status==="new") c.open++;
+      if(l.status==="paid") c.betaald++;
+      if(l.status==="confirmed") c.bevestigd++;
+      if(l.status==="waiting") c.wacht++;
+      if(l.status==="unknown") c.onbekend++;
+      if(l.status==="declined") c.afgehaakt++;
+    });
+    return c;
+  }
+
+  function renderStats(){
+    var c=counts();
+    var cards=[
+      ["",      c.totaal,   "Totaal",      ""],
+      ["open",  c.open,     "Actie nodig", "k-open"],
+      ["waiting", c.wacht,    "Wacht op hen",""],
+      ["confirmed",c.bevestigd,"Bevestigd","" ],
+      ["paid",c.betaald, "Betaald",     "k-paid"],
+      ["unknown",c.onbekend,"Onbekend",   ""],
+      ["declined",c.afgehaakt,"Afgehaakt",""]
+    ];
+    document.getElementById("stats").innerHTML = cards.map(function(k){
+      var sel = (k[0]==="open" ? (filter==="open") : (filter===k[0] && k[0]!=="")) ? " sel":"";
+      return '<div class="stat '+k[3]+sel+'" data-f="'+k[0]+'"><b>'+k[1]+'</b><span>'+k[2]+'</span></div>';
+    }).join("");
+    var pct = c.totaal ? Math.round(((c.betaald+c.bevestigd)/c.totaal)*100) : 0;
+    document.getElementById("bar").style.width = pct+"%";
+  }
+
+  function visible(){
+    return state.leads.filter(function(l){
+      if(filter==="open"){ if(l.status!=="contacted"&&l.status!=="new") return false; }
+      else if(filter && l.status!==filter) return false;
+      if(query){
+        var h=(l.naam+" "+l.tel+" "+(l.mail||"")+" "+(l.notitie||"")+" "+(l.eigenaar||"")).toLowerCase();
+        if(h.indexOf(query)<0) return false;
+      }
+      return true;
+    });
+  }
+
+  function render(){
+    renderStats();
+    var rows=visible();
+    if(!rows.length){ document.getElementById("list").innerHTML='<div class="empty">Niks gevonden.</div>'; setSync(); return; }
+    document.getElementById("list").innerHTML = rows.map(function(l){
+      var wa = l.tel ? '<a href="https://wa.me/'+encodeURIComponent(l.tel.replace(/[^0-9]/g,""))+'" target="_blank" rel="noopener">'+esc(l.tel)+'</a>' : "";
+      var ml = l.mail ? '<a href="mailto:'+esc(l.mail)+'">'+esc(l.mail)+'</a>' : "";
+      var done = (l.status==="paid"||l.status==="declined") ? " done" : "";
+      return '<div class="row'+done+'" data-id="'+esc(l.id)+'">'+
+        '<div class="r1">'+
+          '<span class="nm">'+esc(l.naam)+'</span>'+
+          '<span class="pill st st-'+esc(l.status)+'">'+esc(label(l.status))+'</span>'+
+          (l.lid==="ja"?'<span class="pill lid">Lid</span>':(l.lid==="nee"?'<span class="pill">Geen lid</span>':""))+
+          '<span class="spacer"></span>'+
+          (l.eigenaar?'<span class="pill">'+esc(l.eigenaar)+'</span>':"")+
+        '</div>'+
+        '<div class="meta">'+(wa?'<span>'+wa+'</span>':"")+(ml?'<span>'+ml+'</span>':"")+
+          (l.aangemeld?'<span>aangemeld '+esc(l.aangemeld)+'</span>':"")+
+          (l.laatst?'<span>laatst '+esc(l.laatst)+'</span>':"")+'</div>'+
+        (l.notitie?'<div class="note">'+esc(l.notitie)+'</div>':"")+
+        '<div class="ctl">'+
+          '<select data-k="status">'+STATUSES.map(function(s){
+            return '<option value="'+s[0]+'"'+(l.status===s[0]?" selected":"")+'>'+s[1]+'</option>'; }).join("")+'</select>'+
+          '<select data-k="eigenaar">'+OWNERS.map(function(o){
+            return '<option value="'+o+'"'+(l.eigenaar===o?" selected":"")+'>'+(o||"— wie pakt op")+'</option>'; }).join("")+'</select>'+
+          '<label class="chk'+(l.geappt?" on":"")+'"><input type="checkbox" data-k="geappt"'+(l.geappt?" checked":"")+'>Geappt</label>'+
+          '<label class="chk'+(l.opgevolgd?" on":"")+'"><input type="checkbox" data-k="opgevolgd"'+(l.opgevolgd?" checked":"")+'>Opgevolgd</label>'+
+        '</div>'+
+      '</div>';
+    }).join("");
+    setSync();
+  }
+
+  /* ---------- events ---------- */
+  document.getElementById("list").addEventListener("change", function(e){
+    var row=e.target.closest(".row"); if(!row) return;
+    var l=byId(row.getAttribute("data-id")); if(!l) return;
+    var k=e.target.getAttribute("data-k"); if(!k) return;
+    var v = e.target.type==="checkbox" ? e.target.checked : e.target.value;
+    l[k] = v;
+    var field = {status:"status", eigenaar:"owner", geappt:"texted", opgevolgd:"followed"}[k];
+    var p = {}; p[field] = v;
+    state.updatedAt = Date.now();
+    patch(l.id, p); render();
+  });
+
+  document.getElementById("stats").addEventListener("click", function(e){
+    var s=e.target.closest(".stat"); if(!s) return;
+    var f=s.getAttribute("data-f");
+    filter = (f==="" || filter===f) ? null : f;
+    render();
+  });
+
+  document.getElementById("clearF").addEventListener("click", function(){
+    filter=null; query=""; document.getElementById("q").value=""; render();
+  });
+  document.getElementById("q").addEventListener("input", function(e){
+    query=e.target.value.trim().toLowerCase(); render();
+  });
+
+  document.getElementById("refreshBtn").addEventListener("click", function(){ pull(); });
+
+  document.getElementById("csvBtn").addEventListener("click", function(){
+    var head=["Naam","Telefoon","E-mail","Aangemeld","Status","Eigenaar","Geappt","Opgevolgd","Laatst","Lid","Notitie"];
+    var lines=[head.join(";")].concat(state.leads.map(function(l){
+      return [l.naam,l.tel,l.mail,l.aangemeld,label(l.status),l.eigenaar,
+              l.geappt?"ja":"nee",l.opgevolgd?"ja":"nee",l.laatst,l.lid,l.notitie]
+        .map(function(v){ v=String(v==null?"":v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(";");
+    }));
+    var b=new Blob(["﻿"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(b); a.download="quantum-gala-leads.csv"; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1500);
+  });
+
+  /* ---------- boot ---------- */
+  function start(){
+    document.getElementById("gate").style.display="none";
+    document.getElementById("app").style.display="";
+    document.getElementById("list").innerHTML='<div class="empty">Leads ophalen…</div>';
+    pull();
+    clearInterval(pullT);
+    pullT = setInterval(function(){ if(!document.hidden) pull(); }, 20000);
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden) pull(); });
+  }
+
+  var inp=document.getElementById("code");
+  function tryCode(){
+    var v=inp.value.replace(/\D/g,"");
+    if(v.length<4) return;
+    if(v===CODE){ try{ sessionStorage.setItem("qg_ok","1"); }catch(e){} start(); }
+    else { document.getElementById("gerr").textContent="Onjuiste code"; inp.value=""; }
+  }
+  inp.addEventListener("input", function(){ document.getElementById("gerr").textContent=""; tryCode(); });
+  inp.addEventListener("keydown", function(e){ if(e.key==="Enter") tryCode(); });
+  try{ if(sessionStorage.getItem("qg_ok")==="1") start(); else inp.focus(); }catch(e){ inp.focus(); }
+})();
+</script>
+</body>
+</html>
